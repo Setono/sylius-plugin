@@ -22,7 +22,7 @@ When touching this extension: edits to `phpstan/extension.neon` use paths relati
 
 ## Version compatibility
 
-CI (`.github/workflows/build.yaml`) matrix-tests against PHP 8.2 / 8.3 / 8.4 and Symfony 6.4 / 7.4. Dependency version bumps must stay installable across that full matrix. The README's "use the tag that matches the Sylius version you want to use" convention means branch/tag bumps are the signal to consumers — keep that in mind when changing required versions.
+CI (`.github/workflows/build.yaml`) matrix-tests against PHP 8.2 / 8.3 / 8.4 and Symfony 6.4 / 7.4, plus Symfony 8 on PHP 8.4 (Symfony 8 requires PHP 8.4). Dependency version bumps must stay installable across that full matrix. The README's "use the tag that matches the Sylius version you want to use" convention means branch/tag bumps are the signal to consumers — keep that in mind when changing required versions.
 
 ## Tags serve two consumers
 
