@@ -37,6 +37,18 @@ jobs:
                     -   php: "8.2"
                         sylius: "~2.3.0"
 
+                include:
+                    # Symfony 8 requires PHP 8.4, and Sylius 2.3 is the first version to allow it
+                    -   php: "8.4"
+                        symfony: "^8.1"
+                        sylius: "~2.3.0"
+                        dependencies: "highest"
+
+                    -   php: "8.4"
+                        symfony: "^8.1"
+                        sylius: "~2.3.0"
+                        dependencies: "lowest"
+
         steps:
             -   name: "Checkout"
                 uses: "actions/checkout@v6"
