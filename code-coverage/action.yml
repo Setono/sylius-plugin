@@ -25,7 +25,7 @@ inputs:
     node-version:
         description: "Node.js version to install for building the test application's assets"
         required: false
-        default: "20"
+        default: "24"
     codecov-token:
         description: "Codecov upload token. Pass via secrets."
         required: true

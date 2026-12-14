@@ -170,7 +170,7 @@ jobs:
 | `symfony` | `""` | Symfony version constraint for Flex |
 | `extensions` | `intl, mbstring` | PHP extensions to install |
 | `database-url` | `mysql://root:root@127.0.0.1/sylius?serverVersion=8.0` | Symfony `DATABASE_URL` for the test application |
-| `node-version` | `20` | Node.js version for the `yarn install` / `yarn build` steps |
+| `node-version` | `24` | Node.js version for the `yarn install` / `yarn build` steps |
 | `testsuite` | `""` | PHPUnit testsuite name to run after the setup. Empty skips the phpunit step entirely |
 | `browsers` | `""` | Playwright browsers to install for a browser testsuite, space-separated (e.g. `chromium`). Empty installs none |
 
@@ -237,7 +237,7 @@ jobs:
 | `symfony` | `""` | Symfony version constraint for Flex |
 | `extensions` | `intl, mbstring` | PHP extensions to install |
 | `database-url` | `mysql://root:root@127.0.0.1/sylius?serverVersion=8.0` | Symfony `DATABASE_URL` for the test application |
-| `node-version` | `20` | Node.js version for the `yarn install` / `yarn build` steps |
+| `node-version` | `24` | Node.js version for the `yarn install` / `yarn build` steps |
 | `codecov-token` | _(required)_ | Codecov upload token. Pass via secrets |
 | `testsuite` | `""` | PHPUnit testsuite name to run. Empty runs all suites |
 
