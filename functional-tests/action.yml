@@ -30,6 +30,10 @@ inputs:
         description: "PHPUnit testsuite name to run after the integration setup. Empty (default) skips the phpunit step entirely."
         required: false
         default: ""
+    browsers:
+        description: "Playwright browsers to install for a browser testsuite, space-separated (e.g. chromium). Setting it also copies the bundles' public files into the test application. Empty (default) installs none."
+        required: false
+        default: ""
 
 runs:
     using: "composite"
@@ -76,6 +80,20 @@ runs:
                 APP_ENV: "test"
                 DATABASE_URL: "${{ inputs.database-url }}"
             run: "bin/console lint:container"
+
+        # playwright-symfony's asset bridge serves only files whose real path is inside the test application's public/,
+        # so the bundles' public files are copied there instead of linked
+        -   if: "inputs.browsers != ''"
+            shell: "bash"
+            working-directory: "tests/Application"
+            env:
+                APP_ENV: "test"
+                DATABASE_URL: "${{ inputs.database-url }}"
+            run: "bin/console assets:install public"
+
+        -   if: "inputs.browsers != ''"
+            shell: "bash"
+            run: "vendor/bin/playwright-install --with-deps ${{ inputs.browsers }}"
 
         # Pinging over TCP skips the temporary server the image runs without networking while it initialises
         -   shell: "bash"
