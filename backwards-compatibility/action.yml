@@ -2,10 +2,12 @@ name: "Backwards compatibility"
 description: "Run Roave's backward-compatibility-check against the pull request's base ref"
 
 inputs:
+    # Every release of the checker that PHP 8.2 or 8.3 can install needs an azjezz/psl version that Composer blocks for a
+    # security advisory. The action doesn't install the plugin's dependencies, so this PHP only has to run the checker
     php-version:
-        description: "PHP version to install"
+        description: "PHP version to run the checker on"
         required: false
-        default: "8.2"
+        default: "8.4"
     from:
         description: "Git ref to compare against. The default works only in pull_request triggers; pass an explicit ref otherwise."
         required: false

@@ -95,7 +95,6 @@ runs:
                 database-url: "${{ inputs.database-url }}"
                 codecov-token: "${{ inputs.codecov-token }}"
 
+        # Runs on its own default PHP version, which the checker needs rather than the plugin
         -   if: "github.event_name == 'pull_request'"
             uses: "setono/sylius-plugin/backwards-compatibility@v2"
-            with:
-                php-version: "${{ inputs.php-version }}"
