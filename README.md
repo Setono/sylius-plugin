@@ -23,7 +23,7 @@ Nine actions ship in this repository:
 | `setono/sylius-plugin/dependency-analysis@<ref>` | composer-dependency-analyser against production deps |
 | `setono/sylius-plugin/static-code-analysis@<ref>` | `vendor/bin/phpstan analyse`, with `sylius/sylius` removed first |
 | `setono/sylius-plugin/unit-tests@<ref>` | `vendor/bin/phpunit` |
-| `setono/sylius-plugin/functional-tests@<ref>` | MySQL + Doctrine schema validation against `tests/Application` |
+| `setono/sylius-plugin/functional-tests@<ref>` | MySQL + Doctrine schema validation against `tests/Application`, then an optional PHPUnit testsuite, browser tests included |
 | `setono/sylius-plugin/mutation-tests@<ref>` | Infection, with optional Stryker Dashboard reporting |
 | `setono/sylius-plugin/code-coverage@<ref>` | PHPUnit with pcov against the test application's database, upload to Codecov |
 | `setono/sylius-plugin/backwards-compatibility@<ref>` | Roave backward-compatibility-check against the PR base ref |
@@ -172,8 +172,11 @@ jobs:
 | `database-url` | `mysql://root:root@127.0.0.1/sylius?serverVersion=8.0` | Symfony `DATABASE_URL` for the test application |
 | `node-version` | `20` | Node.js version for the `yarn install` / `yarn build` steps |
 | `testsuite` | `""` | PHPUnit testsuite name to run after the setup. Empty skips the phpunit step entirely |
+| `browsers` | `""` | Playwright browsers to install for a browser testsuite, space-separated (e.g. `chromium`). Empty installs none |
 
 Starts MySQL 8.0 in a Docker container, installs PHP and Node, builds assets (`yarn install` + `yarn build`), then runs `lint:container`, `doctrine:database:create`, `doctrine:schema:create`, `doctrine:schema:validate -vvv`, and `sylius:fixtures:load -n` from `tests/Application`. If `testsuite` is set, finishes by running `vendor/bin/phpunit --testsuite=<value>`.
+
+If `browsers` is set, the action also prepares the test application for [playwright-php/playwright-symfony](https://github.com/playwright-php/playwright-symfony) browser tests, which the plugin must require as a dev dependency. After `lint:container` it copies the bundles' public files into `tests/Application/public` with `assets:install public`. They are copied, not linked, because playwright-symfony's asset bridge serves only files whose real path is inside that directory. It then runs `vendor/bin/playwright-install --with-deps <browsers>`, which installs the browsers and their system packages.
 
 ```yaml
 jobs:
@@ -191,6 +194,19 @@ jobs:
                     php-version: "${{ matrix.php-version }}"
                     dependencies: "${{ matrix.dependencies }}"
                     symfony: "${{ matrix.symfony }}"
+```
+
+A browser testsuite runs in a job of its own:
+
+```yaml
+jobs:
+    browser-tests:
+        runs-on: "ubuntu-latest"
+        steps:
+            -   uses: "setono/sylius-plugin/functional-tests@v2"
+                with:
+                    testsuite: "browser"
+                    browsers: "chromium"
 ```
 
 #### `mutation-tests`
@@ -225,7 +241,7 @@ jobs:
 | `codecov-token` | _(required)_ | Codecov upload token. Pass via secrets |
 | `testsuite` | `""` | PHPUnit testsuite name to run. Empty runs all suites |
 
-Sets up the test application the same way as `functional-tests` (MySQL, `yarn install` + `yarn build`, `doctrine:database:create`, `doctrine:schema:create`, `sylius:fixtures:load -n`), then runs `vendor/bin/phpunit` with pcov in the `test` environment. Database-backed functional tests therefore pass here too, and the code only they reach counts toward coverage.
+Sets up the test application the same way as `functional-tests` (MySQL, `yarn install` + `yarn build`, `doctrine:database:create`, `doctrine:schema:create`, `sylius:fixtures:load -n`), then runs `vendor/bin/phpunit` with pcov in the `test` environment. Database-backed functional tests therefore pass here too, and the code only they reach counts toward coverage. It installs no browsers, so a plugin with a browser testsuite names its other suites in `testsuite` (e.g. `unit,functional`).
 
 ```yaml
 jobs:
