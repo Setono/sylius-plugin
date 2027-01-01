@@ -42,6 +42,10 @@ The actions assume your plugin follows the standard Setono Sylius plugin scaffol
 
 If your plugin doesn't match this scaffold, pick sub-actions selectively or fork.
 
+### Symfony 6.4 lanes
+
+With `symfony: "~6.4.0"`, the actions that take a `symfony` input ignore the API Platform advisories [GHSA-f4fw-x2vr-6r6w](https://github.com/api-platform/core/security/advisories/GHSA-f4fw-x2vr-6r6w) and [GHSA-gmjj-x67f-pwrf](https://github.com/api-platform/core/security/advisories/GHSA-gmjj-x67f-pwrf) before they install. API Platform 4.3 is the last line that installs on Symfony 6.4, and Packagist lists its patched release as affected ([composer/packagist#2047](https://github.com/composer/packagist/issues/2047)), so without the ignore Sylius 2 doesn't resolve there. The ignore goes into the runner's global Composer config as `audit.ignore`, which adds to the plugin's own `audit` settings rather than replacing them. A plugin that sets `policy.advisories` in its `composer.json` doesn't get it, because Composer then reads no `audit` setting at all: add the two IDs to its `policy.advisories.ignore-id` instead. The ignore comes out once Packagist lists the patched release correctly.
+
 ### Sub-actions
 
 #### `coding-standards`
