@@ -34,6 +34,17 @@ runs:
         -   shell: "bash"
             run: "composer config --unset require-dev"
 
+        # Packagist lists API Platform 4.3.24, the last line that installs on Symfony 6.4, as affected by these advisories,
+        # though the fix was backported to it: https://github.com/composer/packagist/issues/2047. Their GHSA IDs cover
+        # api-platform/core and api-platform/serializer alike. The key is the legacy audit.ignore, because any
+        # policy.advisories setting makes Composer drop the plugin's own audit settings, such as audit.block-insecure.
+        # Remove this step once https://packagist.org/api/security-advisories/?packages[]=api-platform/serializer no
+        # longer lists 4.3.24 as affected
+        -   if: "inputs.symfony == '~6.4.0'"
+            shell: "bash"
+            run: |
+                composer config --global --json audit.ignore '{"GHSA-f4fw-x2vr-6r6w": "Fixed in API Platform 4.3.24", "GHSA-gmjj-x67f-pwrf": "Fixed in API Platform 4.3.24"}'
+
         -   uses: "ramsey/composer-install@v4"
             env:
                 SYMFONY_REQUIRE: "${{ inputs.symfony }}"

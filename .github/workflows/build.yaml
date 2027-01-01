@@ -63,6 +63,16 @@ jobs:
             -   name: "Require Sylius version"
                 run: "composer require --dev --no-update sylius/sylius:${{ matrix.sylius }}"
 
+            # Packagist lists API Platform 4.3.24, the last line that installs on Symfony 6.4, as affected by these
+            # advisories, though the fix was backported to it: https://github.com/composer/packagist/issues/2047. The
+            # actions ignore them the same way. Remove this step once
+            # https://packagist.org/api/security-advisories/?packages[]=api-platform/serializer no longer lists 4.3.24 as
+            # affected
+            -   name: "Ignore the API Platform advisories fixed in 4.3.24"
+                if: "matrix.symfony == '~6.4.0'"
+                run: |
+                    composer config --global --json audit.ignore '{"GHSA-f4fw-x2vr-6r6w": "Fixed in API Platform 4.3.24", "GHSA-gmjj-x67f-pwrf": "Fixed in API Platform 4.3.24"}'
+
             -   name: "Install composer dependencies"
                 uses: "ramsey/composer-install@v4"
                 with:
